@@ -1,6 +1,9 @@
 package welcome
 
 import (
+	"app/jobs"
+
+	"go.laravel.com/queue"
 	"go.laravel.com/web"
 )
 
@@ -19,6 +22,10 @@ func Show(r *web.Request) *web.Response {
 
 	value["message"] = qs.Message
 	value["success"] = true
+
+	if _, err := queue.Dispatch(r, jobs.GreetingWorld{Message: "World"}); err != nil {
+		return web.Fail(err)
+	}
 
 	return web.JSON(value)
 }
